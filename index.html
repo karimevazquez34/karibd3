@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema Hospital</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #f5f7fa;
+    --surface: #ffffff;
+    --border: #e4e8ef;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --accent: #2563eb;
+    --accent-light: #eff4ff;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --red: #dc2626;
+    --amber: #d97706;
+    --teal: #0891b2;
+    --gray: #4b5563;
+    --radius: 10px;
+    --shadow: 0 1px 4px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+  /* HEADER */
+  header {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 60%, #0891b2 100%);
+    padding: 0 40px;
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(37,99,235,.35);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .logo-header { height: 46px; width: auto; border-radius: 6px; object-fit: contain; background: rgba(255,255,255,.12); padding: 3px; }
+  .brand-name { font-size: 18px; font-weight: 700; letter-spacing: -.3px; color: #fff; }
+  .brand-sub { font-size: 11px; color: rgba(255,255,255,.75); font-weight: 500; text-transform: uppercase; letter-spacing: .6px; }
+
+  /* NAV */
+  nav {
+    background: #1e3a8a;
+    display: flex;
+    gap: 2px;
+    padding: 0 40px;
+    overflow-x: auto;
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: rgba(255,255,255,.65);
+    padding: 0 18px;
+    height: 46px;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: color .15s, border-color .15s, background .15s;
+    font-family: inherit;
+    border-radius: 0;
+  }
+  nav button:hover { color: #fff; background: rgba(255,255,255,.08); }
+  nav button.activo { color: #fff; border-bottom-color: #60a5fa; }
+
+  /* MAIN */
+  main { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 32px 20px; }
+
+  /* INICIO */
+  .bienvenida {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 60%, #0891b2 100%);
+    border-radius: 14px;
+    padding: 36px 40px;
+    color: #fff;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .bienvenida h2 { font-size: 26px; font-weight: 700; letter-spacing: -.4px; }
+  .bienvenida p { font-size: 14.5px; color: rgba(255,255,255,.8); margin-top: 6px; max-width: 520px; line-height: 1.6; }
+  .bienvenida-icon { font-size: 56px; opacity: .9; }
+  .inicio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px 20px 20px 18px;
+    display: flex; flex-direction: column; gap: 6px;
+    border-left: 4px solid;
+    transition: box-shadow .15s, transform .15s;
+    cursor: default;
+  }
+  .stat-card:hover { box-shadow: var(--shadow); transform: translateY(-2px); }
+  .stat-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+  .stat-val { font-size: 30px; font-weight: 700; }
+  .stat-desc { font-size: 12px; color: var(--muted); }
+  .page-title { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+  .page-sub { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  /* BUSCADOR */
+  .search-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 14px;
+    margin-bottom: 16px; box-shadow: var(--shadow);
+  }
+  .search-bar svg { flex-shrink: 0; color: var(--muted); }
+  .search-bar input {
+    border: none; outline: none; background: none;
+    font-family: inherit; font-size: 14px; color: var(--text);
+    width: 100%;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-count { font-size: 12px; color: var(--muted); white-space: nowrap; }
+
+  /* MÓDULO */
+  .modulo-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+  .btn-toggle-table {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 8px; padding: 9px 16px;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: background .15s;
+  }
+  .btn-toggle-table:hover { background: #1d4ed8; }
+  .btn-toggle-table svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+  /* FORMULARIO */
+  .form-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+    border-top: 3px solid var(--mod-color, var(--accent));
+  }
+  .form-box h2 { font-size: 15px; font-weight: 700; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .field input, .field select {
+    padding: 9px 12px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    font-size: 14px;
+    font-family: inherit;
+    background: var(--bg);
+    color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,.12);
+    background: #fff;
+  }
+  .form-actions { display: flex; gap: 10px; margin-top: 18px; }
+  .btn-save {
+    flex: 1; padding: 10px; border: none; border-radius: 8px;
+    color: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    font-family: inherit; transition: opacity .15s;
+  }
+  .btn-save:hover { opacity: .88; }
+  .btn-cancel {
+    padding: 10px 18px; border: 1px solid var(--border); border-radius: 8px;
+    background: #fff; font-size: 14px; font-weight: 600; cursor: pointer;
+    font-family: inherit; color: var(--text); display: none;
+  }
+  .btn-cancel.visible { display: block; }
+
+  /* TABLA */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: none;
+  }
+  .table-wrap.visible { display: block; }
+  .table-wrap table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .table-wrap th {
+    background: var(--bg);
+    text-align: left;
+    padding: 11px 14px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  .table-wrap td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .table-wrap tr:last-child td { border-bottom: none; }
+  .table-wrap tr:hover td { background: var(--bg); }
+  .td-actions { display: flex; gap: 6px; white-space: nowrap; }
+  .btn-edit-row {
+    background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+    padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background .15s;
+  }
+  .btn-edit-row:hover { background: #fde68a; }
+  .btn-del-row {
+    background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5;
+    padding: 4px 10px; border-radius: 5px; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit; transition: background .15s;
+  }
+  .btn-del-row:hover { background: #fca5a5; }
+
+  /* BADGE estado edición */
+  .edit-badge {
+    display: none; background: #fef3c7; color: #92400e;
+    border: 1px solid #fde68a; border-radius: 6px;
+    padding: 6px 12px; font-size: 12.5px; font-weight: 600;
+  }
+  .edit-badge.visible { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 40px 20px; color: var(--muted); font-size: 14px; }
+
+  /* FOOTER */
+  footer {
+    background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%);
+    color: rgba(255,255,255,.7);
+    text-align: center;
+    padding: 22px 20px;
+    font-size: 13px;
+    margin-top: auto;
+  }
+  .footer-inner { display: flex; align-items: center; justify-content: center; gap: 16px; flex-wrap: wrap; }
+  .logo-footer { height: 42px; width: auto; border-radius: 6px; object-fit: contain; background: rgba(255,255,255,.1); padding: 3px; }
+  footer strong { color: #fff; }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: #1a1d23; color: #fff;
+    padding: 12px 20px; border-radius: 10px;
+    font-size: 13.5px; font-weight: 500;
+    box-shadow: 0 4px 20px rgba(0,0,0,.25);
+    transform: translateY(80px); opacity: 0;
+    transition: transform .25s, opacity .25s;
+    z-index: 999;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <img src="logo.png" alt="Logo" class="logo-header" onerror="this.style.display='none'">
+    <div>
+      <div class="brand-name">Sistema Hospital</div>
+      <div class="brand-sub">Gestión de Registros</div>
+    </div>
+  </div>
+  <span id="edit-badge" class="edit-badge">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    Editando registro
+  </span>
+</header>
+
+<nav>
+  <button class="activo" onclick="mostrar('inicio',this)">Inicio</button>
+  <button onclick="mostrar('pacientes',this)">Pacientes</button>
+  <button onclick="mostrar('doctores',this)">Doctores</button>
+  <button onclick="mostrar('medicamentos',this)">Medicamentos</button>
+  <button onclick="mostrar('diagnosticos',this)">Diagnósticos</button>
+  <button onclick="mostrar('citas',this)">Citas</button>
+</nav>
+
+<main id="contenido"></main>
+
+<footer>
+  <div class="footer-inner">
+    <img src="logo.png" alt="Logo" class="logo-footer" onerror="this.style.display='none'">
+    <div>
+      <strong>Eliana Karime Vázquez Hernández</strong><br>
+      4°J &nbsp;·&nbsp; Base de Datos Hospital
+    </div>
+  </div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+const MODULOS = {
+  pacientes: {
+    color:'#16a34a', titulo:'Paciente', plural:'Pacientes',
+    campos:[
+      {id:'id_paciente',   label:'ID Paciente'},
+      {id:'nombre',        label:'Nombre Completo'},
+      {id:'fecha_nacimiento', label:'Fecha Nacimiento', placeholder:'DD/MM/AAAA'},
+      {id:'genero',        label:'Género', tipo:'select', opciones:['Femenino','Masculino']},
+      {id:'tipo_sangre',   label:'Tipo de Sangre'},
+      {id:'telefono',      label:'Teléfono'},
+      {id:'tel_emergencia',label:'Tel. Emergencia'}
+    ]
+  },
+  doctores: {
+    color:'#2563eb', titulo:'Doctor', plural:'Doctores',
+    campos:[
+      {id:'id_medico',    label:'ID Médico'},
+      {id:'nombre',       label:'Nombre'},
+      {id:'especialidad', label:'Especialidad'},
+      {id:'num_licencia', label:'Núm. Licencia'},
+      {id:'turno',        label:'Turno'},
+      {id:'departamento', label:'Departamento'}
+    ]
+  },
+  medicamentos: {
+    color:'#0891b2', titulo:'Medicamento', plural:'Medicamentos',
+    campos:[
+      {id:'id_medicamento',label:'ID Medicamento'},
+      {id:'nombre',        label:'Nombre'},
+      {id:'concentracion', label:'Concentración'},
+      {id:'presentacion',  label:'Presentación'},
+      {id:'stock',         label:'Stock', tipo:'number'},
+      {id:'vencimiento',   label:'Vencimiento', placeholder:'MM/AAAA'}
+    ]
+  },
+  diagnosticos: {
+    color:'#4b5563', titulo:'Diagnóstico', plural:'Diagnósticos',
+    campos:[
+      {id:'id_receta',     label:'ID Receta'},
+      {id:'id_historial',  label:'ID Historial'},
+      {id:'id_medicamento',label:'ID Medicamento'},
+      {id:'dosis',         label:'Dosis'},
+      {id:'frecuencia',    label:'Frecuencia'},
+      {id:'duracion',      label:'Duración'}
+    ]
+  },
+  citas: {
+    color:'#7c3aed', titulo:'Cita', plural:'Citas',
+    campos:[
+      {id:'id_cita',    label:'ID Cita'},
+      {id:'id_paciente',label:'ID Paciente'},
+      {id:'id_medico',  label:'ID Médico'},
+      {id:'fecha',      label:'Fecha', placeholder:'DD/MM/AAAA'},
+      {id:'hora',       label:'Hora',  placeholder:'HH:MM'},
+      {id:'consultorio',label:'Consultorio'},
+      {id:'estado',     label:'Estado'}
+    ]
+  }
+};
+
+let tableVisible = false;
+
+function mostrar(vista, btn) {
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('activo'));
+  btn.classList.add('activo');
+  tableVisible = false;
+  if (vista === 'inicio') {
+    document.getElementById('contenido').innerHTML = `
+      <div class="bienvenida">
+        <div>
+          <h2>¡Bienvenida, Eliana! 👋</h2>
+          <p>Este sistema te permite gestionar de forma sencilla los pacientes, doctores, medicamentos, diagnósticos y citas del hospital. Usa el menú superior para navegar entre módulos.</p>
+        </div>
+        <div class="bienvenida-icon">🏥</div>
+      </div>`;
+  } else {
+    cargarModulo(vista);
+  }
+}
+
+async function cargarStats() {
+  const cols = ['pacientes','doctores','medicamentos','diagnosticos','citas'];
+  const colores = { pacientes:'#16a34a', doctores:'#2563eb', medicamentos:'#0891b2', diagnosticos:'#4b5563', citas:'#7c3aed' };
+  const desc = { pacientes:'Registrados', doctores:'En plantilla', medicamentos:'En inventario', diagnosticos:'Emitidos', citas:'Programadas' };
+  const iconos = { pacientes:'🧑‍⚕️', doctores:'👨‍⚕️', medicamentos:'💊', diagnosticos:'📋', citas:'📅' };
+  const el = document.getElementById('stats');
+  for (const c of cols) {
+    try {
+      const data = await fetch(`/api/${c}`).then(r => r.json());
+      const count = Array.isArray(data) ? data.length : '—';
+      el.innerHTML += `<div class="stat-card" style="border-left-color:${colores[c]}">
+        <div class="stat-label">${iconos[c]} ${c.charAt(0).toUpperCase()+c.slice(1)}</div>
+        <div class="stat-val" style="color:${colores[c]}">${count}</div>
+        <div class="stat-desc">${desc[c]}</div>
+      </div>`;
+    } catch {
+      el.innerHTML += `<div class="stat-card" style="border-left-color:#ccc"><div class="stat-label">${c}</div><div class="stat-val" style="color:var(--muted)">—</div></div>`;
+    }
+  }
+}
+
+function cargarModulo(col) {
+  const cfg = MODULOS[col];
+  const campos = cfg.campos.map(c => {
+    const inner = c.tipo === 'select'
+      ? `<select id="${c.id}">${c.opciones.map(o=>`<option>${o}</option>`).join('')}</select>`
+      : `<input type="${c.tipo||'text'}" id="${c.id}" placeholder="${c.placeholder||''}" required>`;
+    return `<div class="field"><label>${c.label}</label>${inner}</div>`;
+  }).join('');
+
+  document.getElementById('contenido').innerHTML = `
+    <div class="modulo-header">
+      <div>
+        <div class="page-title">${cfg.plural}</div>
+        <div class="page-sub">Agrega, edita o elimina registros</div>
+      </div>
+      <button class="btn-toggle-table" onclick="toggleTabla('${col}')">
+        <svg viewBox="0 0 24 24"><path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke-linecap="round"/></svg>
+        Ver tabla de registros
+      </button>
+    </div>
+
+    <div class="form-box" style="--mod-color:${cfg.color}">
+      <h2>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Registrar ${cfg.titulo}
+      </h2>
+      <form id="frm" onsubmit="guardar(event,'${col}')">
+        <div class="form-grid">${campos}</div>
+        <div class="form-actions">
+          <button type="submit" class="btn-save" style="background:${cfg.color}">Guardar Registro</button>
+          <button type="button" class="btn-cancel" id="btn-cancel" onclick="cancelarEdicion('${col}')">Cancelar</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-wrap" id="table-wrap">
+      <div style="padding:14px 16px; border-bottom:1px solid var(--border)">
+        <div class="search-bar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="search-input" placeholder="Buscar en ${cfg.plural.toLowerCase()}…" oninput="filtrarTabla()">
+          <span class="search-count" id="search-count"></span>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr id="thead-row"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function toggleTabla(col) {
+  const wrap = document.getElementById('table-wrap');
+  tableVisible = !tableVisible;
+  wrap.classList.toggle('visible', tableVisible);
+  const btn = document.querySelector('.btn-toggle-table');
+  btn.textContent = tableVisible ? ' Ocultar tabla' : ' Ver tabla de registros';
+  btn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke-linecap="round"/></svg> ${tableVisible ? 'Ocultar tabla' : 'Ver tabla de registros'}`;
+  if (tableVisible) renderTabla(col);
+}
+
+async function renderTabla(col) {
+  const cfg = MODULOS[col];
+  const thead = document.getElementById('thead-row');
+  const tbody = document.getElementById('tbody');
+  thead.innerHTML = cfg.campos.map(c=>`<th>${c.label}</th>`).join('') + '<th>Acciones</th>';
+  tbody.innerHTML = '<tr><td colspan="99" class="empty">Cargando…</td></tr>';
+  try {
+    const datos = await fetch(`/api/${col}`).then(r => r.json());
+    window._tablaData = { datos, col };
+    if (!datos.length) { tbody.innerHTML = `<tr><td colspan="99" class="empty">Sin registros aún</td></tr>`; return; }
+    pintarFilas(datos, col);
+    const sc = document.getElementById('search-count');
+    if (sc) sc.textContent = `${datos.length} registro${datos.length !== 1 ? 's' : ''}`;
+  } catch { tbody.innerHTML = `<tr><td colspan="99" class="empty">Error al cargar</td></tr>`; }
+}
+
+function pintarFilas(datos, col) {
+  const cfg = MODULOS[col];
+  const tbody = document.getElementById('tbody');
+  if (!tbody) return;
+  tbody.innerHTML = datos.map(o => {
+    const celdas = cfg.campos.map(c => `<td>${o[c.id]??''}</td>`).join('');
+    const enc = encodeURIComponent(JSON.stringify(o));
+    return `<tr id="row-${o._id}">
+      ${celdas}
+      <td><div class="td-actions">
+        <button class="btn-edit-row" onclick="editar('${enc}','${col}')">✏️ Editar</button>
+        <button class="btn-del-row" onclick="eliminar('${o._id}','${col}')">🗑️ Eliminar</button>
+      </div></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="99" class="empty">Sin resultados</td></tr>`;
+}
+
+function filtrarTabla() {
+  if (!window._tablaData) return;
+  const { datos, col } = window._tablaData;
+  const q = document.getElementById('search-input')?.value.toLowerCase().trim() || '';
+  const cfg = MODULOS[col];
+  const filtrados = q ? datos.filter(o => cfg.campos.some(c => String(o[c.id]||'').toLowerCase().includes(q))) : datos;
+  pintarFilas(filtrados, col);
+  const sc = document.getElementById('search-count');
+  if (sc) sc.textContent = q ? `${filtrados.length} de ${datos.length}` : `${datos.length} registro${datos.length !== 1 ? 's' : ''}`;
+}
+
+async function guardar(e, col) {
+  e.preventDefault();
+  const frm = document.getElementById('frm');
+  const idMongo = frm.dataset.idMongo;
+  const body = {};
+  MODULOS[col].campos.forEach(c => { body[c.id] = document.getElementById(c.id).value; });
+  const url = idMongo ? `/api/${col}/${idMongo}` : `/api/${col}`;
+  const mtd = idMongo ? 'PUT' : 'POST';
+  try {
+    const res = await fetch(url, { method: mtd, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    if (res.ok) {
+      frm.reset();
+      delete frm.dataset.idMongo;
+      document.getElementById('btn-cancel').classList.remove('visible');
+      document.getElementById('edit-badge').classList.remove('visible');
+      toast(idMongo ? '✓ Registro actualizado' : '✓ Registro guardado');
+      if (tableVisible) renderTabla(col);
+    }
+  } catch { toast('Error al guardar'); }
+}
+
+function editar(enc, col) {
+  const obj = JSON.parse(decodeURIComponent(enc));
+  MODULOS[col].campos.forEach(c => { const el = document.getElementById(c.id); if (el) el.value = obj[c.id]||''; });
+  const frm = document.getElementById('frm');
+  frm.dataset.idMongo = obj._id;
+  document.getElementById('btn-cancel').classList.add('visible');
+  document.getElementById('edit-badge').classList.add('visible');
+  const btn = frm.querySelector('.btn-save');
+  btn.textContent = 'Actualizar Registro';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function cancelarEdicion(col) {
+  const frm = document.getElementById('frm');
+  frm.reset();
+  delete frm.dataset.idMongo;
+  document.getElementById('btn-cancel').classList.remove('visible');
+  document.getElementById('edit-badge').classList.remove('visible');
+  frm.querySelector('.btn-save').textContent = 'Guardar Registro';
+}
+
+async function eliminar(id, col) {
+  if (!confirm('¿Eliminar este registro?')) return;
+  try {
+    const res = await fetch(`/api/${col}/${id}`, { method: 'DELETE' });
+    if (res.ok) {
+      document.getElementById('row-' + id)?.remove();
+      if (window._tablaData) {
+        window._tablaData.datos = window._tablaData.datos.filter(o => o._id !== id);
+        const sc = document.getElementById('search-count');
+        if (sc) { const n = window._tablaData.datos.length; sc.textContent = `${n} registro${n !== 1 ? 's' : ''}`; }
+      }
+      toast('🗑️ Registro eliminado');
+      if (!document.querySelector('#tbody tr[id]')) {
+        document.getElementById('tbody').innerHTML = `<tr><td colspan="99" class="empty">Sin registros aún</td></tr>`;
+      }
+    }
+  } catch { toast('Error al eliminar'); }
+}
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+mostrar('inicio', document.querySelector('nav button'));
+</script>
+</body>
+</html>
